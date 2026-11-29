@@ -1,3 +1,7 @@
 # Deployment
 
-Provision a Supabase project, enable anonymous sign-in and apply the migration. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_API_KEY`, and optionally `GEMINI_MODEL` in Vercel. Implement the authenticated UI connection and abuse controls, then verify the end-to-end agent flow on the deployed site. Use only synthetic data. Deployment has not been performed.
+Follow the deployment section of the [README](../README.md#deploy-to-vercel) for the environment variables, Supabase migrations, reviewer demo, and production checks.
+
+Before submission, import the repository into Vercel, configure the required variables, deploy, and verify the public `/demo` flow in a private browser window. A temporary WhatsApp tunnel is not the required live Vercel URL. Update the Meta webhook if the deployed app will handle WhatsApp events.
+
+A public URL and complete end-to-end production verification have not been established in this repository.

@@ -1,59 +1,243 @@
 # ClinicGrowth AI
 
-A focused prototype for clinic staff to review unresolved patient inquiries and prepare follow-ups. The reviewer demo uses fictional data and simulates messages; an optional WhatsApp integration exists but has not been verified and is disabled by default. It is not intended for real patient information or clinical decisions.
+ClinicGrowth AI is a clinic inquiry assistant built for the Z360 Deep Agent take-home challenge. It helps a fictional dental clinic turn an inquiry into a staff-reviewed follow-up. The agent reads the inquiry, checks clinic guidance and the service catalog, and prepares a response for a person to review. A separate copilot answers administrative questions about the workspace.
 
-## Current status
+The product is a technical demonstration, not a clinical system. Use fictional information. Appointment slots and bookings in the demo are simulated. The application does not diagnose, prescribe, or establish real clinic availability.
 
-This repository is **not yet a completed Z360 submission**. A reviewer can use an isolated synthetic workspace to select or create an example inquiry, run the real Gemini-backed Deep Agent, review and approve its saved draft, and record a simulated follow-up. Supabase anonymous sign-in must be enabled for this demo; it was enabled and smoke-tested in the configured project. The public inquiry form and authenticated clinic inbox use Supabase persistence. Synthetic appointment booking passed connected transaction and concurrency smoke tests; persistent LangGraph checkpoints are not implemented; Meta WhatsApp integration is not verified, and no deployed URL exists. Use fictional data only.
+## Interface
 
-## Stack and architecture
+### Landing page
 
-Next.js App Router, TypeScript, Tailwind, a local shadcn-style Button component, Supabase Postgres/Auth, and the TypeScript Deep Agents SDK built on LangGraph. The TypeScript agent runs server-side in a Next.js API route, avoiding a second hosting service. The connected synthetic reviewer workflow has been smoke-tested; broader accuracy and production suitability remain unverified.
+![ClinicGrowth AI landing page](docs/screenshots/landing.png)
 
-```mermaid
-flowchart LR
- U[Clinic coordinator] --> W[Next.js workspace]
- W --> A[Deep Agent API]
- A --> T[Inquiry and policy tools]
- T --> S[Supabase with RLS]
- W --> L[Supabase-scoped synthetic demo records]
+### Patient inquiry form
+
+![Patient inquiry form](docs/screenshots/intake.png)
+
+The screenshots were captured from the local application. The reviewer demo is available at `/demo` after the project is configured and running. The staff workspace is at `/live`, and the public inquiry form is at `/intake`.
+
+## The workflow
+
+1. A patient submits a question through the inquiry form, or starts a configured WhatsApp conversation.
+2. Clinic staff open the inquiry and review contact permission and any clinical concerns.
+3. The Deep Agent retrieves the inquiry, clinic guidance, service information, and scheduling context. It prepares an administrative draft.
+4. Staff review, edit, approve, reject, or simulate the draft. Eligible configured inquiries can be sent by email or WhatsApp after an explicit confirmation.
+5. In the reviewer demo, a fictional follow-up and appointment can be simulated without contacting a patient.
+
+The copilot is an administrative tool for staff. It can answer questions about inquiries, services, prices, and simulated scheduling using the workspace data. It does not independently book an appointment or send an AI draft.
+
+## Technology
+
+| Area | Implementation |
+| --- | --- |
+| Interface | Next.js App Router, React, TypeScript, Tailwind CSS, shadcn UI components |
+| Backend | Supabase Postgres, Auth, row-level security, database functions |
+| Agent | TypeScript Deep Agents SDK built on LangGraph |
+| Model | Google Gemini, with configurable fallback |
+| Channels | Public inquiry form, optional Gmail or Resend email, optional Meta WhatsApp Cloud API |
+| Hosting target | Vercel |
+
+The agent runs server-side in Next.js. API keys and the Supabase service role key must remain on the server.
+
+## Architecture
+
+```text
+Browser
+  |
+  |  /demo, /live, /intake
+  v
+Next.js application and API routes
+  |                    |
+  |                    +-- Gemini via the Deep Agent
+  |                         +-- get_inquiry
+  |                         +-- get_clinic_policies
+  |                         +-- get_available_appointments
+  |
+  +-- Supabase Auth, Postgres, RLS and database functions
+  +-- Optional Gmail / Resend and Meta WhatsApp APIs
 ```
+
+The inquiry agent uses tools rather than relying solely on the prompt. Application checks evaluate permission, opt-outs, recent contact, closed inquiries, and clinical flags. Staff approval is stored in the database. Provider acceptance and delivery are different states, and uncertain send outcomes should be checked before retrying.
+
+The copilot has its own tools for workspace information. Clinic guidance is editable, but free-text instructions are not a hard guarantee that every model response will comply. Service prices come from the active service catalog. Simulated slots do not become a verified calendar merely because guidance mentions clinic hours or closures.
+
+## Requirements
+
+- Node.js 20 or newer and npm
+- A Supabase project
+- A Google AI Studio API key with access to a supported Gemini model
+- A Vercel account for deployment
+- Optional: Gmail with an app password, or a verified Resend sender
+- Optional: a Meta developer app, WhatsApp Cloud API number, and an HTTPS webhook
+
+Meta and email credentials are not necessary to explore the isolated simulated reviewer demo.
 
 ## Local setup
 
-1. Install Node.js 20 or later and run `npm install`.
-2. Copy `.env.example` to `.env.local`. Set Supabase URL and publishable/anon key and a Google Gemini API key for the agent endpoint. The browser preview does not require these keys.
-3. Create a Supabase project, enable anonymous sign-ins and apply all SQL migrations in order as listed in [getting started](docs/getting-started.md).
-4. Start `npm run dev`, open http://localhost:3000.
-5. Run `npm test` and `npm run build`.
+### 1. Clone and install
 
-The `seed_demo` function creates synthetic records scoped to the current authenticated user. The agent endpoint expects a Supabase bearer token and an owned inquiry UUID. Do not expose the model key to the browser. Anonymous-auth abuse controls and rate limiting must be configured before public deployment.
+```bash
+git clone https://github.com/abdullahkhan1122/ClinicGrowthAi.git
+cd ClinicGrowthAi
+npm install
+cp .env.example .env.local
+```
 
-## Deployment
+### 2. Create a Supabase project
 
-Import the repository into Vercel and configure the same environment variables. The challenge requires a live functioning agent, so running real end-to-end checks, adding abuse protection and verifying the deployment are required before sharing it. No live URL has been created. Do not put real patient data into this prototype.
+Create a project in the [Supabase dashboard](https://supabase.com/dashboard). From the project's API settings, copy the project URL and publishable key into `.env.local`:
 
-## Limits and next steps
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_project_url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
+```
 
-Add durable LangGraph checkpoints, broader agent evaluations, abuse protection, stronger authorization testing and deployment. Optional P2 integrations are not implemented. Prices and names are fictional; availability is never promised. No clinical, legal or privacy compliance is claimed.
+For server-only features, add the project's secret or service role key:
 
-See [integration setup](docs/integrations.md) for the live inbox and form.
+```env
+SUPABASE_SERVICE_ROLE_KEY=your_server_only_key
+```
 
-A synthetic browser workflow including simulated patient acceptance and confirmed demo booking passed on 29 November 2026; see [evaluation](docs/evaluation.md). Anonymous sign-in and cross-user isolation were subsequently smoke-tested. Website intake and fictional booking passed synthetic smoke tests; real WhatsApp delivery remains unverified.
+Never put the service role key in a `NEXT_PUBLIC_` variable or commit `.env.local`.
 
-To add fictional samples to the configured clinic owner, run `npm run seed:samples`. Existing records and clinic knowledge are preserved. The reviewer demo has independent synthetic data per anonymous user.
+### 3. Apply database migrations
 
-The expanded administrative copilot can read the inquiry queue, clinic knowledge and appointment availability. Apply `supabase/migrations/20261129020000_booking.sql` for synthetic appointment coordination. No real appointment or patient reply is created by the demo.
+In Supabase, open **SQL Editor**, create a new query, and run the complete contents of each file in `supabase/migrations` in filename order. Do not skip earlier migrations. The later files depend on tables and functions created by the earlier ones.
 
-Meta setup instructions: [docs/whatsapp-setup.md](docs/whatsapp-setup.md). WhatsApp remains unverified and disabled.
+For example, start with `20261129000000_core.sql` and continue through `20261129130000_whatsapp_followup_ack.sql`. Run each file once and resolve any reported error before continuing. Existing projects should back up data and review migrations before applying them.
 
-The guided reviewer demo and signed-in clinic workspace use separate Supabase sessions and separate records. The staff workspace has an operational overview, inquiry inbox, appointments, clinic knowledge, and AI copilot; the demo uses fictional isolated data.
+The migrations establish the application tables, owner-scoped policies, demo seeding functions, appointment safeguards, agent limits, channel delivery checks, activity records, and WhatsApp intake workflow.
 
-The staff workspace also includes a recovery centre and an editable service catalog. The recovery priority is currently based on inquiry age alone; it is not clinical triage. Run `npm run seed:catalog` to populate the configured owner’s empty catalog with fictional examples. Current service prices come from that catalog. Appointment suggestions check service duration, but clinician suitability still requires staff verification.
+### 4. Enable the reviewer demo
 
-## Focused recovery workflow
+In Supabase Authentication settings, enable anonymous sign-ins. The `/demo` page creates an isolated anonymous user and seeds fictional records for that user. The browser needs the Supabase URL and publishable key above; it must not receive the service role key.
 
-The intended challenge workflow is: receive an inquiry, assess contact and safety rules, investigate the inquiry with the Deep Agent and clinic catalog, review an AI-prepared message, and record a follow-up outcome. The recovery centre distinguishes newly received inquiries from older cases; its waiting-time score is based on when the inquiry was created, not the patient's age. It is an administrative sorting aid, not clinical triage.
+Anonymous accounts and public endpoints can create cost and abuse risk. Configure appropriate Supabase and hosting limits, monitor usage, and apply stronger abuse controls before opening the system to an unrestricted audience.
 
-For a complete reviewer walkthrough, use fictional records: approve a draft, simulate the follow-up, record simulated acceptance, and confirm a simulated appointment. Demo appointment slots include 45-minute and 60-minute options; these are not real clinician availability, and saved closure notes do not automatically block slots. Real booking, automated response processing and outcome analytics remain future work. The optional Gmail sending route sends approved messages when configured; WhatsApp delivery is not yet verified.
-# ClinicGrowthAi
+### 5. Configure Gemini
+
+Create a key in [Google AI Studio](https://aistudio.google.com/) and put it in `.env.local`:
+
+```env
+GOOGLE_API_KEY=your_gemini_key
+GEMINI_MODEL=gemini-2.5-flash
+GEMINI_FALLBACK_MODEL=your_available_fallback_model
+```
+
+Model availability and quotas depend on your Google account. Set the fallback to a model available to your account. If both models are unavailable or over quota, the agent reports an error instead of inventing a successful run.
+
+### 6. Run locally
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000`. Choose **Try the demo**, then start the isolated workspace. Select an inquiry, generate a draft, review it, and simulate the follow-up. For a scheduling demonstration, choose a suitable simulated time and record the fictional patient's acceptance before confirming the simulated booking.
+
+To use the staff workspace, create a Supabase Auth user and put its user ID in the server environment as `CLINIC_OWNER_USER_ID`. The optional seed scripts use that owner:
+
+```bash
+npm run seed:catalog
+npm run seed:samples
+```
+
+The public form requires `PUBLIC_INTAKE_ENABLED=true` and a configured clinic owner. It writes to the configured owner's workspace. Use fictional information until the deployment has undergone the appropriate privacy and security review.
+
+## Clinic guidance and services
+
+In **Clinic knowledge**, staff can edit service names, descriptions, prices, and durations, and save or clear clinic guidance. The page displays the active saved guidance. The inquiry agent reads it when preparing a draft, and the run details show the guidance it retrieved.
+
+Guidance is model context rather than an executable scheduling rule. Staff must check the draft, any clinical concerns, and actual availability. Avoid conflicting rules, keep guidance concise, and never include secrets.
+
+## Optional email delivery
+
+Email sending is disabled unless explicitly enabled. Configure one provider on the server.
+
+For Gmail, enable Google two-step verification, create an app password, and set:
+
+```env
+EMAIL_PROVIDER=gmail
+GMAIL_USER=your_sending_address
+GMAIL_APP_PASSWORD=your_app_password
+EMAIL_SEND_ENABLED=true
+```
+
+For Resend, use a sender address permitted by your Resend account and configure:
+
+```env
+EMAIL_PROVIDER=resend
+RESEND_API_KEY=your_api_key
+RESEND_FROM_EMAIL=your_sender_address
+EMAIL_SEND_ENABLED=true
+```
+
+The staff member must review and approve a draft and confirm the recipient. A message marked accepted has been accepted by the provider; that is not always proof of delivery. Never automatically retry an uncertain result. The demo-specific test delivery is restricted to the configured test cases and recipients in the database migration; replace this prototype policy before any broader deployment.
+
+## Optional WhatsApp testing
+
+This integration uses Meta's official WhatsApp Cloud API. Configure the Meta app, test business number, approved test recipient, and webhook before enabling it:
+
+```env
+WHATSAPP_VERIFY_TOKEN=your_private_random_verify_token
+WHATSAPP_APP_SECRET=your_meta_app_secret
+WHATSAPP_PHONE_NUMBER_ID=your_business_phone_number_id
+WHATSAPP_ACCESS_TOKEN=your_meta_access_token
+WHATSAPP_API_VERSION=v25.0
+WHATSAPP_TEST_RECIPIENTS=your_test_number_in_international_digits
+WHATSAPP_SEND_ENABLED=true
+WHATSAPP_INTAKE_ENABLED=true
+```
+
+The API version is an example. Use a version supported by your Meta app. Subscribe the WhatsApp Business account and the `messages` field to your app, and configure a reachable HTTPS callback at `/api/webhooks/whatsapp`. Incoming webhook signatures are checked with the app secret. The test implementation only accepts configured recipient numbers.
+
+The guided intake asks for a name, service, administrative question, optional email, and permission. Later messages are added to the same inquiry and acknowledged. STOP or UNSUBSCRIBE opts out. The flow currently handles text messages, not a full general-purpose clinical chatbot. Staff review and approve drafts before dispatch. WhatsApp free-form messages require an open customer-service window under Meta's rules; messages outside that window require a supported template workflow, which is not implemented here.
+
+For temporary local testing, use an HTTPS tunnel pointed at a webhook-only proxy. A temporary tunnel can stop or change its address; update Meta's callback if that happens. It is not a Vercel deployment. See [WhatsApp testing](docs/whatsapp-testing.md) for the complete setup and [Meta's documentation](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started) for current account requirements.
+
+## Deploy to Vercel
+
+1. Push the project to a GitHub repository and import it into Vercel.
+2. Use the Next.js framework preset and the default build command, `npm run build`.
+3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_API_KEY`, and any other environment variables required by the features you enable. Add server secrets as server environment variables, not public variables.
+4. Apply all database migrations to the connected Supabase project and enable anonymous sign-ins for the reviewer demo.
+5. Deploy. Open the production URL in a private browser window and run `/demo` from start to finish without signing in.
+6. If using WhatsApp, update Meta's callback to the deployed HTTPS webhook and complete an end-to-end test. Do not rely on a local tunnel for a reviewer-facing deployment.
+7. Verify model quota, test opt-out handling, confirm synthetic booking persistence, and check Vercel logs for errors.
+
+A repository push alone does not create or verify a live Vercel deployment. The challenge submission requires the actual public URL.
+
+## Commands
+
+```bash
+npm run dev           # local development
+npm run build         # production build and TypeScript checks
+npm test              # deterministic Node test suite
+npm run seed:catalog  # seed catalog for the configured owner
+npm run seed:samples  # seed fictional inquiries for the configured owner
+```
+
+## Project structure
+
+```text
+app/                    Pages and server API routes
+components/             Interface components, including shadcn UI components
+lib/                    Eligibility, scheduling, model, Supabase and integration helpers
+supabase/migrations/    Ordered database schema and function changes
+scripts/                Optional fictional-data seed scripts
+tests/                  Deterministic tests
+docs/                   Deployment, evaluation, architecture and demo notes
+```
+
+Key routes include `app/api/agent/route.ts` for the inquiry Deep Agent, `app/api/assistant/route.ts` for the copilot, and `app/api/webhooks/whatsapp/route.ts` for Meta events.
+
+## Testing and limitations
+
+Run `npm test` for deterministic checks covering eligibility, clinical escalation, scheduling compatibility, session expiry, WhatsApp signatures, and reply-channel selection. The project has also been smoke-tested against connected Supabase and Gemini services. See [evaluation](docs/evaluation.md) for the recorded scope of earlier checks.
+
+These tests do not prove clinical accuracy, comprehensive prompt-injection resistance, provider delivery, or production readiness. Appointment availability is simulated. Clinical and crisis detection is incomplete and must not be treated as medical triage. Agent state and human review are stored in application records; durable LangGraph checkpoint and interrupt/resume support is not implemented. The free-text policy editor is not a rule engine. The test WhatsApp integration uses an allowlist, a single conversation per number, and a temporary or separately deployed webhook. Free-tier model limits and external providers can interrupt a demo.
+
+For a production healthcare product, conduct a dedicated security and privacy review, validate legal requirements, add operational monitoring and abuse protection, verify consent and retention practices, integrate a real scheduling system, and evaluate the agent with representative cases and qualified reviewers.
+
+## Challenge submission
+
+The Z360 challenge requests a public Vercel URL, accessible repository, 3–5 minute demo video, and a short written note describing the problem, harness, work performed, time taken, and next steps. See [demo script](docs/demo-script.md) and [submission note](docs/submission-note.md). Replace draft statements with verified deployment details and your actual development time before submitting.
