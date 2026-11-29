@@ -244,3 +244,66 @@ body{font-family:'Manrope Variable',Manrope,ui-sans-serif,system-ui,sans-serif;f
 .knowledge-saved-preview{margin-top:24px;padding:18px 20px;border:1px solid #d6ebee;border-radius:14px;background:#f4fbfc}.knowledge-saved-preview b{font-size:14px;color:#174b59}.knowledge-saved-preview p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#486b76;line-height:1.6}.demo-events small{white-space:pre-wrap;overflow-wrap:anywhere}
 .knowledge-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}.knowledge-saved-preview+.knowledge-hint{margin:14px 0 0}.knowledge-saved-preview{margin-top:22px}
 .demo-channel-label{margin:18px 0 8px;font-weight:700;color:#274d57}.demo-channel-note{margin:8px 0;color:#627f88;font-size:13px}
+
+/* Clinic workspace: warm neutrals and higher-contrast text. */
+.staff-app{background:#f6f6f2;color:#202a29}
+.staff-app .staff-sidebar,.staff-app .staff-top{background:#fff;border-color:#e8e9e4}
+.staff-app .staff-sidebar nav button,.staff-app .staff-logout,.staff-app .staff-mobile-nav button{color:#465653;font-size:14px;font-weight:700}
+.staff-app .staff-sidebar nav button:hover,.staff-app .staff-mobile-nav button:hover{background:#f4f5f1;color:#183b37}
+.staff-app .staff-sidebar nav button.selected,.staff-app .staff-mobile-nav button.selected{background:#edf4ee;color:#176455}
+.staff-app .staff-sidebar nav button.selected svg{color:#187461}
+.staff-app .staff-sidebar>p{color:#697b74;font-size:11px}
+.staff-app .staff-clinic{border-color:#e5e9e3;background:#fcfcfa}
+.staff-app .staff-clinic>span,.staff-app .staff-initial{background:#eef4ea;color:#336d4c}
+.staff-app .staff-clinic small,.staff-app .staff-top>span{color:#60736c;font-size:13px}
+.staff-app .staff-user{background:#f2f4ee;color:#486055}
+.staff-app .staff-page-title{background:linear-gradient(105deg,#fff 55%,#fff9e8);border-color:#e8ebe5;box-shadow:0 8px 24px #24372c08}
+.staff-app .staff-page-title h1,.staff-app .staff-card h2,.staff-app .live-detail h2,.staff-app .assistant-heading h2{color:#1c2926}
+.staff-app .staff-page-title p,.staff-app .staff-card-head p{color:#60716a;font-size:14px}
+.staff-app .staff-card,.staff-app .card,.staff-app .staff-metric{background:#fff;border-color:#e3e8e1;box-shadow:0 8px 24px #24372c08}
+.staff-app .staff-metric{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.staff-app .staff-metric:hover{transform:translateY(-2px);border-color:#ccd9cb;box-shadow:0 12px 28px #273b2c12}
+.staff-app .staff-metric span{color:#53665e;font-size:14px}
+.staff-app .staff-metric b{color:#21332c;font-size:25px}
+.staff-app .staff-metric svg,.staff-app .staff-card-icon,.staff-app .activity-icon{color:#35745c;background:#eef4e9}
+.staff-app .staff-copilot-card{background:linear-gradient(135deg,#f9fbf6 0%,#f4f7ec 60%,#fff5d5 100%);border-color:#e6eadb}
+.staff-app .staff-recent{border-color:#edf0eb}
+.staff-app .staff-recent b,.staff-app .live-row b,.staff-app .activity-copy b{color:#25352f;font-size:14px}
+.staff-app .staff-recent small,.staff-app .live-row span,.staff-app .live-row small,.staff-app .activity-copy small,.staff-app .schedule-row small{color:#586d64;font-size:13px}
+.staff-app .staff-recent em{background:#eff5ec;color:#39734e;font-size:12px}
+.staff-app .staff-card-head button,.staff-app .activity-row>button{color:#246b58}
+.staff-app .staff-content .button-default{background:#253e35;color:#fff}
+.staff-app .staff-content .button-default:hover{background:#185d4a}
+.staff-app .staff-content .button-outline{border-color:#d5ddd4;background:#fff;color:#355b4b}
+.staff-app .staff-content .button-outline:hover{background:#f3f7f1;border-color:#adc6b3}
+.staff-app .staff-header-art span,.staff-app .assistant-mark{background:#fff3d4;color:#8a661b}
+.staff-app .live-row.selected{background:#eef6ee;border-left-color:#4e9670}
+.staff-app .live-service,.staff-app .staff-empty,.staff-app .assistant-muted,.staff-app .knowledge-hint,.staff-app .booking-scope-note{color:#586b62;font-size:14px;line-height:1.6}
+.staff-app .mini-label{color:#477365;letter-spacing:.07em}
+.staff-app .quote,.staff-app .assistant-answer,.staff-app .knowledge-saved-preview,.staff-app .booking-empty{background:#f6f8f3;border-color:#e3eadf}
+.staff-app .quote p,.staff-app .assistant-answer-body,.staff-app .knowledge-saved-preview p{color:#34483f;font-size:15px;line-height:1.7}
+.staff-app .assistant-suggestions button{background:#f7f8f4;border-color:#e2e8df;color:#3c5e4d;font-size:14px}
+.staff-app .assistant-suggestions button:hover{background:#edf4e9}
+.staff-app .assistant-input,.staff-app .staff-search input,.staff-app .staff-policy-input,.staff-app .draft-request textarea,.staff-app .live-draft textarea{border-color:#d9e2d7;color:#263b32;background:#fff;font-size:15px}
+.staff-app .assistant-input input::placeholder,.staff-app input::placeholder,.staff-app textarea::placeholder{color:#758a80;opacity:1}
+.staff-app .contact-summary span{background:#f3f6f0;border-color:#e6ece2;color:#536a5e}
+.staff-app .contact-summary b{color:#304c3d}
+.staff-app .schedule-row{border-color:#edf0eb;color:#518263}
+.staff-app .schedule-row b{color:#334c3f;font-size:14px}
+.staff-app .knowledge-saved-preview b,.staff-app .assistant-answer>b{color:#284e3b}
+.staff-app button:focus-visible,.staff-app input:focus-visible,.staff-app textarea:focus-visible,.staff-app select:focus-visible{outline:3px solid #b89a3b;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.staff-app .staff-metric{transition:none}}
+
+/* A restrained blue accent ties the workspace back to the brand. */
+.staff-app{background:#f5f8f8}
+.staff-app .staff-sidebar nav button.selected,.staff-app .staff-mobile-nav button.selected{background:#e9f5f8;color:#176b7c}
+.staff-app .staff-sidebar nav button.selected svg{color:#168ca2}
+.staff-app .staff-clinic>span,.staff-app .staff-initial{background:#eaf5f7;color:#237487}
+.staff-app .staff-metric svg,.staff-app .staff-card-icon,.staff-app .activity-icon{color:#24879b;background:#eaf6f8}
+.staff-app .staff-copilot-card{background:linear-gradient(135deg,#f6fbfc 0%,#eef8f9 53%,#fff8e5 100%);border-color:#dcebed}
+.staff-app .staff-recent em{background:#edf7f8;color:#347889}
+.staff-app .staff-card-head button,.staff-app .activity-row>button{color:#197a8d}
+.staff-app .live-row.selected{background:#edf8fa;border-left-color:#35a4b7}
+.staff-app .mini-label{color:#397b87}
+.staff-app .assistant-suggestions button{background:#f6fafb;border-color:#dcebee;color:#3b6973}
+.staff-app .assistant-suggestions button:hover{background:#eaf6f8}

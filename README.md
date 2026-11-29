@@ -104,7 +104,7 @@ Never put the service role key in a `NEXT_PUBLIC_` variable or commit `.env.loca
 
 In Supabase, open **SQL Editor**, create a new query, and run the complete contents of each file in `supabase/migrations` in filename order. Do not skip earlier migrations. The later files depend on tables and functions created by the earlier ones.
 
-For example, start with `20261129000000_core.sql` and continue through `20261129130000_whatsapp_followup_ack.sql`. Run each file once and resolve any reported error before continuing. Existing projects should back up data and review migrations before applying them.
+For example, start with `20261129000000_core.sql` and continue through `20261129160000_whatsapp_restart_after_stop.sql`. Run each file once and resolve any reported error before continuing. Existing projects should back up data and review migrations before applying them.
 
 The migrations establish the application tables, owner-scoped policies, demo seeding functions, appointment safeguards, agent limits, channel delivery checks, activity records, and WhatsApp intake workflow.
 
@@ -190,11 +190,13 @@ WHATSAPP_INTAKE_ENABLED=true
 
 The API version is an example. Use a version supported by your Meta app. Subscribe the WhatsApp Business account and the `messages` field to your app, and configure a reachable HTTPS callback at `/api/webhooks/whatsapp`. Incoming webhook signatures are checked with the app secret. The test implementation only accepts configured recipient numbers.
 
-The guided intake asks for a name, service, administrative question, optional email, and permission. Later messages are added to the same inquiry and acknowledged. STOP or UNSUBSCRIBE opts out. The flow currently handles text messages, not a full general-purpose clinical chatbot. Staff review and approve drafts before dispatch. WhatsApp free-form messages require an open customer-service window under Meta's rules; messages outside that window require a supported template workflow, which is not implemented here.
+The guided intake asks for a name, service, administrative question, optional email, and permission. Later messages are added to the same inquiry and acknowledged. After one minute without an incoming message, the next message starts a new inquiry. STOP or UNSUBSCRIBE opts out. A later Hi starts a new intake and asks for contact permission again. The flow currently handles text messages, not a full general-purpose clinical chatbot. Staff review and approve drafts before dispatch. WhatsApp free-form messages require an open customer-service window under Meta's rules; messages outside that window require a supported template workflow, which is not implemented here.
 
 For temporary local testing, use an HTTPS tunnel pointed at a webhook-only proxy. A temporary tunnel can stop or change its address; update Meta's callback if that happens. It is not a Vercel deployment. See [WhatsApp testing](docs/whatsapp-testing.md) for the complete setup and [Meta's documentation](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started) for current account requirements.
 
 ## Deploy to Vercel
+
+For a full feature-by-feature checklist, see [Vercel setup](docs/vercel-setup.md).
 
 1. Push the project to a GitHub repository and import it into Vercel.
 2. Use the Next.js framework preset and the default build command, `npm run build`.
@@ -234,7 +236,7 @@ Key routes include `app/api/agent/route.ts` for the inquiry Deep Agent, `app/api
 
 Run `npm test` for deterministic checks covering eligibility, clinical escalation, scheduling compatibility, session expiry, WhatsApp signatures, and reply-channel selection. The project has also been smoke-tested against connected Supabase and Gemini services. See [evaluation](docs/evaluation.md) for the recorded scope of earlier checks.
 
-These tests do not prove clinical accuracy, comprehensive prompt-injection resistance, provider delivery, or production readiness. Appointment availability is simulated. Clinical and crisis detection is incomplete and must not be treated as medical triage. Agent state and human review are stored in application records; durable LangGraph checkpoint and interrupt/resume support is not implemented. The free-text policy editor is not a rule engine. The test WhatsApp integration uses an allowlist, a single conversation per number, and a temporary or separately deployed webhook. Free-tier model limits and external providers can interrupt a demo.
+These tests do not prove clinical accuracy, comprehensive prompt-injection resistance, provider delivery, or production readiness. Appointment availability is simulated. Clinical and crisis detection is incomplete and must not be treated as medical triage. Agent state and human review are stored in application records; durable LangGraph checkpoint and interrupt/resume support is not implemented. The free-text policy editor is not a rule engine. The test WhatsApp integration uses an allowlist, one active intake per number, and a temporary or separately deployed webhook. Free-tier model limits and external providers can interrupt a demo.
 
 For a production healthcare product, conduct a dedicated security and privacy review, validate legal requirements, add operational monitoring and abuse protection, verify consent and retention practices, integrate a real scheduling system, and evaluate the agent with representative cases and qualified reviewers.
 
