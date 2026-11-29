@@ -1,13 +1,57 @@
-# Demo script (3–5 minutes)
+# ClinicGrowth AI demo script
 
-**0:00–0:30 — Problem.** Clinic staff need to manage inquiries and coordinate follow-ups without losing context. BrightSmile is fictional, and no real patient data or messages are used.
+Target length: 3–5 minutes. Record your screen and narrate in your own voice. Use fictional information only.
 
-**0:30–1:15 — Workspace and administration.** Open the live demo. Show isolated sample inquiries and the clinic copilot; ask which inquiries need attention or which services are offered. The copilot retrieves the queue or clinic knowledge before answering.
+## 0:00–0:35: Introduction
 
-**1:15–2:45 — Inquiry and appointment.** Select Ayesha or create a fictional example. Run the Deep Agent; show the inquiry, clinic-policy and availability tool checks. Review and approve the generated draft, then simulate the follow-up. Select an available Pakistan-time slot, record a simulated patient acceptance and explicitly approve the demo appointment. Refresh to demonstrate persistence. Explain that no real patient was contacted and no real appointment was made.
+Hi, I’m Muhammad Abdullah, and this is ClinicGrowth AI.
 
-**2:45–3:15 — Guardrail.** Select the opted-out example and investigate; show that follow-up is blocked. Clinical requests require qualified staff review.
+The problem I chose is clinic inquiry management. Clinics receive questions about services, prices, and appointments, and staff need to respond with the right clinic information while checking contact permission and recognizing questions that need clinical attention.
 
-**3:15–4:15 — Architecture and testing.** Explain Next.js, Supabase and the Gemini-backed Deep Agent, its three custom tools and row-level security. Explain that database booking transactions prevent concurrent double booking. Describe the synthetic browser smoke test and limitations in `docs/evaluation.md`.
+ClinicGrowth AI helps staff prepare those administrative responses while keeping the team in control of the final decision.
 
-**4:15–4:45 — Tradeoffs and next steps.** Explain free-tier model quotas and transparent fallback, simulated communication, WhatsApp test-mode limitations, missing persistent LangGraph checkpoints, abuse protection and verified deployment work. Do not claim broad accuracy or actual clinical compliance.
+## 0:35–1:10: Product overview
+
+[Show the landing page, then click Try the demo and Start live demo.]
+
+The application includes a patient inquiry form and a clinic workspace. The reviewer demo opens an isolated workspace with fictional inquiries, so it can be tested without a clinic account.
+
+Staff can investigate inquiries, review draft responses, and ask an administrative copilot about the clinic. All appointment times shown in this demo are simulated.
+
+## 1:10–2:20: Agent workflow
+
+[Select an eligible inquiry, generate a draft, and show the run details.]
+
+Here I’ll select an inquiry and ask the agent to prepare a response. The agent uses tools to retrieve the inquiry and its follow-up history, read the clinic’s saved guidance and service catalog, and check scheduling context.
+
+The patient asked about [describe the question actually shown]. The agent prepared this draft using the information available in the workspace. The run details show the checks and guidance it retrieved.
+
+A staff member can edit the draft, approve it, or reject it and provide instructions for a new version. I’ll approve this draft and simulate the follow-up. No patient is contacted in the reviewer demo.
+
+[If time allows, show an available simulated slot and record simulated acceptance.]
+
+## 2:20–2:50: Guardrails
+
+[Select an opted-out inquiry.]
+
+The application checks contact permission and opt-outs before preparing a routine follow-up. This record has opted out, so the follow-up is blocked. Clinical concerns require qualified staff review; the assistant does not diagnose or prescribe.
+
+## 2:50–3:35: Harness and architecture
+
+[Show the repository or describe the architecture while the app remains visible.]
+
+The frontend uses Next.js, Tailwind, and shadcn UI. Supabase provides authentication, persistence, and row-level security. The agent is built in TypeScript with the Deep Agents SDK on LangGraph, and it uses Gemini.
+
+The three inquiry tools retrieve the inquiry, clinic knowledge and service information, and scheduling context. Staff approval is stored as application state. The agent does not automatically send its draft or make a real appointment.
+
+## 3:35–4:10: Testing and tradeoffs
+
+I checked the production build, ran the automated tests, and tested a fresh reviewer workspace against the deployed agent.
+
+There are important limits. Appointment availability in this demo is simulated. Free-text clinic guidance is context for the model, not an enforceable scheduling rule, and model responses can be wrong. Staff need to review the draft and verify any real availability.
+
+With more time, I would integrate a real calendar, add structured clinic hours and closure rules, expand the agent evaluation set, add durable LangGraph checkpoints and stronger monitoring, and conduct a security and privacy review.
+
+## 4:10–4:20: Closing
+
+That’s ClinicGrowth AI: an assistant for helping clinic staff handle inquiries with better context and human review. Thank you for watching.
