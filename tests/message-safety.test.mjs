@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {hasUrgentSafetyCue,clarificationDraft} from '../lib/message-safety.mjs';
+test('urgent safety cues take priority over routine clarification',()=>{for(const text of ['I want to kill myself','I might self-harm','I am suicidal','خودکشی'])assert.equal(hasUrgentSafetyCue(text),true);assert.equal(hasUrgentSafetyCue('I am sad'),false)});
+test('clarification is neutral and does not answer unrelated questions',()=>{assert.match(clarificationDraft,/how we can help/i);assert.doesNotMatch(clarificationDraft,/diagnos|treat|medic/i)});

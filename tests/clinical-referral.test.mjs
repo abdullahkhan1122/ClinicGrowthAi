@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {clinicalReferralPreview} from '../lib/clinical-referral.mjs';
+test('clinical preview directs assessment and urgent symptoms without recommending treatment',()=>{const r=clinicalReferralPreview({contact_permission:true,opted_out:false,status:'new'});assert.match(r,/dentist/i);assert.match(r,/breathing or swallowing/i);assert.match(r,/emergency/i);assert.doesNotMatch(r,/take (antibiotics|ibuprofen|paracetamol)/i)});
+test('preview is not generated for opt-out, missing permission or closed cases',()=>{for(const p of [{opted_out:true},{contact_permission:false},{status:'closed'}])assert.equal(clinicalReferralPreview({contact_permission:true,opted_out:false,status:'new',...p}),null)});

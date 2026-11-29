@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {containsClinicalCue,containsContactDetails,clinicalPatientReply,isCosmeticInterest,asksAboutPrice,asksAboutService} from '../lib/patient-assistant.mjs';
+test('clinical cues trigger conservative routing for common English and Roman Urdu requests',()=>{for(const s of ['tooth pain','painful swelling','dant mein dard','soojan hai','درد'])assert.equal(containsClinicalCue(s),true);assert.equal(containsClinicalCue('How much is cleaning?'),false)});
+test('contact details are kept out of assistant questions',()=>{assert.equal(containsContactDetails('email me at person@example.test'),true);assert.equal(containsContactDetails('call +92 300 1234567'),true);assert.equal(containsContactDetails('What is the cleaning price?'),false)});
+test('clinical response refers for assessment and urgent warning without medication advice',()=>{assert.match(clinicalPatientReply,/dentist/i);assert.match(clinicalPatientReply,/breathing or swallowing/i);assert.doesNotMatch(clinicalPatientReply,/take (antibiotics|ibuprofen|paracetamol)/i)});
+
+test('recognizes cosmetic interest without treating it as an urgent symptom',()=>{assert.equal(isCosmeticInterest('I have yellow teeth'),true);assert.equal(isCosmeticInterest('Can I ask about teeth whitening?'),false);assert.equal(isCosmeticInterest('I need an appointment'),false);assert.equal(containsClinicalCue('yellow teeth with swelling'),true)});
+
+test('recognizes common price and service information questions',()=>{assert.equal(asksAboutPrice('How much is whitening?'),true);assert.equal(asksAboutPrice('kitna charge hai?'),true);assert.equal(asksAboutPrice('What is a cleaning?'),false);assert.equal(asksAboutService('Tell me about cleaning'),true)});

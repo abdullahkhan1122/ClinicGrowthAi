@@ -1,0 +1,3 @@
+import env from '@next/env';import {createClient} from '@supabase/supabase-js';env.loadEnvConfig(process.cwd());
+if(!process.env.NEXT_PUBLIC_SUPABASE_URL||!process.env.SUPABASE_SERVICE_ROLE_KEY){console.error('Supabase server configuration is missing.');process.exit(1)}
+const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}});const r=await db.from('followups').select('approved_phone',{head:true,count:'exact'}).limit(1);console.log(r.error?'Approval migration: not available':'Approval migration column: available');if(r.error)process.exitCode=1;

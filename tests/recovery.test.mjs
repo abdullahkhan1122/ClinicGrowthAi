@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {assessRecovery,summarizeRecovery} from '../lib/recovery.mjs';
+const now=Date.parse('2026-11-29T12:00:00Z');const base={id:'1',created_at:'2026-11-26T12:00:00Z',contact_permission:true,opted_out:false,clinical_review:false,status:'new',safety_reviewed:true};
+test('age-based priority is transparent and capped',()=>{const r=assessRecovery(base,now);assert.equal(r.state,'eligible');assert.equal(r.score,30);assert.match(r.scoreExplanation,/Other priority factors are not scored/)});
+test('opt-out, clinical flags and missing permission override priority',()=>{for(const patch of [{opted_out:true},{clinical_review:true},{contact_permission:false}])assert.equal(assessRecovery({...base,...patch},now).state,'excluded')});
+test('real inquiries require staff review and pending drafts are not proposed twice',()=>{assert.equal(assessRecovery({...base,safety_reviewed:false},now).state,'review');assert.equal(assessRecovery({...base,status:'drafted'},now).state,'pending');assert.equal(assessRecovery({...base,status:'approved'},now).state,'pending')});
+test('closed and recent inquiries are resolved or waiting',()=>{assert.equal(assessRecovery({...base,status:'closed'},now).state,'resolved');assert.equal(assessRecovery({...base,last_followup_at:new Date(now-3600000).toISOString()},now).state,'waiting')});
+test('invalid dates fail closed and aggregate counts reflect actual cases',()=>{assert.equal(assessRecovery({...base,created_at:'not-a-date'},now).state,'review');const s=summarizeRecovery([base,{...base,id:'2',opted_out:true},{...base,id:'3',status:'closed'}],now);assert.equal(s.counts.eligible,1);assert.equal(s.counts.excluded,1);assert.equal(s.counts.resolved,1)});
+
+test('clinical flag still requires referral when permission is absent',()=>assert.match(assessRecovery({...base,clinical_review:true,contact_permission:false},now).nextAction,/qualified staff/));
+
+test('new inquiries are distinguished from older recovery opportunities',()=>{assert.equal(assessRecovery({...base,created_at:new Date(now-3600000).toISOString()},now).state,'recent');assert.equal(assessRecovery({...base,created_at:new Date(now-86400000).toISOString()},now).state,'eligible');assert.equal(assessRecovery({...base,created_at:new Date(now-3600000).toISOString(),opted_out:true},now).state,'excluded')});
