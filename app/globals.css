@@ -307,3 +307,4 @@ body{font-family:'Manrope Variable',Manrope,ui-sans-serif,system-ui,sans-serif;f
 .staff-app .mini-label{color:#397b87}
 .staff-app .assistant-suggestions button{background:#f6fafb;border-color:#dcebee;color:#3b6973}
 .staff-app .assistant-suggestions button:hover{background:#eaf6f8}
+.clinical-referral .button+.button{margin-left:8px}.clinical-referral textarea[readonly]{background:#fff;cursor:default}

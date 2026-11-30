@@ -1,0 +1,5 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {formatRecoverySummary,formatDemoSchedule} from '../lib/copilot-format.mjs';
+test('recovery summary uses actual bounded counts and actionable names',()=>{const summary={days:7,truncated:false,counts:{eligible:1,recent:0,pending:0,review:0,waiting:0,excluded:1,resolved:0},cases:[{state:'eligible',patient_name:'Test Person',service:'Cleaning'},{state:'excluded'}]};const text=formatRecoverySummary(summary);assert.match(text,/Reviewed 2 inquiries/);assert.match(text,/Ready for follow-up: 1/);assert.match(text,/Test Person/);assert.match(text,/Contact restricted or clinical review: 1/)});
+test('schedule shows only available simulated slots in Pakistan time',()=>{const text=formatDemoSchedule([{status:'available',starts_at:'2026-12-01T05:00:00Z'},{status:'booked',starts_at:'2026-12-01T06:00:00Z'}],'Closed on Fridays');assert.match(text,/10:00/);assert.doesNotMatch(text,/11:00/);assert.match(text,/simulated/i);assert.match(text,/Closed on Fridays/)});

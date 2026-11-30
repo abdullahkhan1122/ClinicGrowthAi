@@ -104,7 +104,7 @@ Never put the service role key in a `NEXT_PUBLIC_` variable or commit `.env.loca
 
 In Supabase, open **SQL Editor**, create a new query, and run the complete contents of each file in `supabase/migrations` in filename order. Do not skip earlier migrations. The later files depend on tables and functions created by the earlier ones.
 
-For example, start with `20261129000000_core.sql` and continue through `20261129160000_whatsapp_restart_after_stop.sql`. Run each file once and resolve any reported error before continuing. Existing projects should back up data and review migrations before applying them.
+For example, start with `20261129000000_core.sql` and continue through `20261129180000_clinical_referrals.sql`. Run each file once and resolve any reported error before continuing. Existing projects should back up data and review migrations before applying them.
 
 The migrations establish the application tables, owner-scoped policies, demo seeding functions, appointment safeguards, agent limits, channel delivery checks, activity records, and WhatsApp intake workflow.
 
@@ -242,4 +242,4 @@ For a production healthcare product, conduct a dedicated security and privacy re
 
 ## Challenge submission
 
-The Z360 challenge requests a public Vercel URL, accessible repository, 3–5 minute demo video, and a short written note describing the problem, harness, work performed, time taken, and next steps. See [demo script](docs/demo-script.md) and [submission note](docs/submission-note.md). Replace draft statements with verified deployment details and your actual development time before submitting.
+The Z360 challenge requests a public Vercel URL, accessible repository, 3–5 minute demo video, and a short written note describing the problem, harness, work performed, time taken, and next steps.
